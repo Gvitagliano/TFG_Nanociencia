@@ -10,10 +10,13 @@ RESONATOR = {
 
 FEEDLINE = {
     "feed_length": 5,
-    "feed_width": 5,
+    "feed_width": 2.5,
     "feed_gap":5,
-    "ground": 5,
-    "taper_length": 10
+    "ground": 5
 }
 
-LAUNCHERS = {}
+LAUNCHERS = {
+    "taper_length": 10,
+    "launcher_length": 10,
+    "launcher_width": 10
+}

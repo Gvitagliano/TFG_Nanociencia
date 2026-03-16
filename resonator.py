@@ -136,21 +136,31 @@ def launcher(launcher_dict, feedline_dict):
 
     launcher_in = gds.Polygon([
         (0, 0),
-        (0, 0.5 * feed["feed_length"]),
-        (- launch["taper_lentgh"], 0.5 * launch["launcher_width"]),
+        (0, 0.5 * feed["feed_width"]),
+        (- launch["taper_length"], 0.5 * launch["launcher_width"]),
         (- launch["taper_length"] - launch["launcher_length"], 0.5 * launch["launcher_width"]),
         (- launch["taper_length"] - launch["launcher_length"], - 0.5 * launch["launcher_width"]),
-        (- launch["taper_lentgh"], - 0.5 * launch["launcher_width"]),
-        (0, - 0.5 * feed["feed_length"]),
-
+        (- launch["taper_length"], - 0.5 * launch["launcher_width"]),
+        (0, - 0.5 * feed["feed_width"]),
     ])
-    pass
+
+    launcher_out = gds.Polygon([
+        (0, 0),
+        (0, 0.5 * feed["feed_width"] + 0.5 * feed["feed_gap"]),
+        (- launch["taper_length"], 0.5 * launch["launcher_width"] + 0.5 * feed["feed_gap"]),
+        (- launch["taper_length"] - launch["launcher_length"] - 0.5 * feed["feed_gap"], 0.5 * launch["launcher_width"] + 0.5 * feed["feed_gap"]),
+        (- launch["taper_length"] - launch["launcher_length"] - 0.5 * feed["feed_gap"], - 0.5 * launch["launcher_width"] - 0.5 * feed["feed_gap"]),
+        (- launch["taper_length"], - 0.5 * launch["launcher_width"] - 0.5 * feed["feed_gap"]),
+        (0, - 0.5 * feed["feed_width"] - 0.5 * feed["feed_gap"]),
+    ])
+    
+    return [launcher_in, launcher_out]
 
 def compilation(library, polygons = dict):
 
     cell.add(*gds.boolean(polygons["res_opening"], polygons["res_signal"], "not"))
 
-    cell.add(launcher(config.LAUNCHERS, config.FEEDLINE))
+    cell.add(*launcher(config.LAUNCHERS, config.FEEDLINE))
 
     # for i in list(polygons.values()) and not polygons["res_signal"] or polygons["res_opening"]:
     #     cell.add(i)
