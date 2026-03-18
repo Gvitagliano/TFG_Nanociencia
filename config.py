@@ -1,22 +1,23 @@
 RESONATOR = {
-    "gap": 5,
-    "width": 2.5, 
-    "coupling": 70, 
-    "total_length": 20, 
-    "n_meanders": 5, 
-    "meander_radius": 10, 
-    "meander_length": 50
+    "gap": 10,
+    "width": 20, 
+    "coupling": 500, 
+    "total_length": 5600, 
+    "meander_radius": 40, 
+    "meander_length": 400,
+    "launcher_dist": 500
     }
 
 FEEDLINE = {
-    "feed_length": 5,
-    "feed_width": 2.5,
-    "feed_gap":5,
-    "ground": 5
+    "feed_length": 4500,
+    "feed_width": 20,
+    "feed_gap":10,
+    "ground": 100
 }
 
 LAUNCHERS = {
-    "taper_length": 10,
-    "launcher_length": 10,
-    "launcher_width": 10
+    "taper_length": 250,
+    "launcher_length": 250,
+    "launcher_width": 300,
+    "launcher_gap": 200
 }
