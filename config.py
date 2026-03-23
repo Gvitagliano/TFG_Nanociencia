@@ -2,7 +2,7 @@ RESONATOR = {
     "gap": 10,
     "width": 20, 
     "coupling": 500, 
-    "total_length": 5600, 
+    "total_length": 9959, 
     "meander_radius": 40, 
     "meander_length": 400,
     "launcher_dist": 500
