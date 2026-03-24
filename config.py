@@ -1,3 +1,10 @@
+LAYOUT = {
+    "Sonnet_size_x": 2000,
+    "Sonnet_size_y": 3000,
+    "Fab_size_x": 10000,
+    "Fab_size_y": 10000
+}
+
 RESONATOR = {
     "gap": 10,
     "width": 20, 

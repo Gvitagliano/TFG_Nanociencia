@@ -188,7 +188,7 @@ def resonators(resonator_dict = dict):
                 relative=True
                 )
 
-    resonator = gds.boolean(resonator_out, resonator_signal, "not")
+    resonator = gds.boolean(resonator_out.to_polygons(), resonator_signal.to_polygons(), "not")
 
     return resonator
 
@@ -244,50 +244,73 @@ def chip(library, chip_type, **components):
 
     if chip_type=="fabrication":
         # Position the components in a chip
-        ref_feed = gds.Reference(FEED, (0, 0))
-        ref_launch1 = gds.Reference(LAUNCH, (0, 0))
-        ref_launch2 = gds.Reference(LAUNCH, (components["feedline"]["feed_length"], 0), rotation=np.pi )
-        ref_res = gds.Reference(RES, (components["resonator"]["launcher_dist"], components["feedline"]["ground"] + 0.5 * components["resonator"]["width"] + 0.5 * components["feedline"]["feed_width"] + 0.5 * components["resonator"]["gap"] + 0.5 * components["feedline"]["feed_gap"]))
+        ref_feed = gds.Reference(
+            FEED, 
+            (0, 0))
+        ref_launch1 = gds.Reference(
+            LAUNCH, 
+            (0, 0))
+        ref_launch2 = gds.Reference(
+            LAUNCH, 
+            (components["feedline"]["feed_length"], 0), 
+            rotation=np.pi )
+        ref_res = gds.Reference(RES, 
+                                (components["resonator"]["launcher_dist"], 
+                                 components["feedline"]["ground"] + 0.5 * components["resonator"]["width"] + 0.5 * components["feedline"]["feed_width"] + 0.5 * components["resonator"]["gap"] + 0.5 * components["feedline"]["feed_gap"]))
         TOP.add(ref_feed, ref_launch1, ref_launch2, ref_res)
 
     if chip_type=="Sonnet":
         # Position the components in a sim layout
-        ref_feed = gds.Reference(FEED, (0, 0))
-        ref_res = gds.Reference(RES, (0.5 * components["feedline"]["feed_length"] - 0.5 * components["resonator"]["coupling"], components["feedline"]["ground"] + 0.5 * components["resonator"]["width"] + 0.5 * components["feedline"]["feed_width"] + components["resonator"]["gap"] + components["feedline"]["feed_gap"]))
-        TOP.add(ref_feed, ref_res)
+        chip = gds.rectangle((0.5 * components["feedline"]["feed_length"] - 0.5 * components["layout"]["Sonnet_size_x"], - 500), (0.5 * components["feedline"]["feed_length"] + 0.5 * components["layout"]["Sonnet_size_x"], components["layout"]["Sonnet_size_y"] - 500))
+        ref_feed = gds.Reference(
+            FEED,
+            (0, 0))
+        ref_res = gds.Reference(
+            RES, 
+            (0.5 * components["feedline"]["feed_length"] - 0.5 * components["resonator"]["coupling"], 
+             components["feedline"]["ground"] + 0.5 * components["resonator"]["width"] + 0.5 * components["feedline"]["feed_width"] + components["resonator"]["gap"] + components["feedline"]["feed_gap"]))
+        
+
+
+        sonnet1 = gds.boolean(chip, ref_feed, "not")
+        sonnet2 = gds.boolean(sonnet1, ref_res, "not")
+        sonnet3 = gds.boolean(sonnet2, [], "or")
+
+        TOP.add(*sonnet3)
 
     # Add them to the top cell
 
     return TOP
 
 
-def compilation():
+def compilation(chip_type):
     """
     returns -- none
     Generates GDSII file with resonator chip
     """
 
     lib = gds.Library()
-
-    # chip(
-    #     lib,
-    #     chip_type="fabrication",
-    #     feedline=config.FEEDLINE,
-    #     launcher=config.LAUNCHERS,
-    #     resonator=config.RESONATOR,
-    # )
-
-    chip(
-        lib,
-        chip_type="Sonnet",
-        feedline=config.FEEDLINE,
-        launcher=config.LAUNCHERS,
-        resonator=config.RESONATOR,
-    )
+    if chip_type=="fabrication":
+        chip(
+            lib,
+            chip_type="fabrication",
+            feedline=config.FEEDLINE,
+            launcher=config.LAUNCHERS,
+            resonator=config.RESONATOR,
+        )
+    if chip_type=="Sonnet":
+        chip(
+            lib,
+            chip_type="Sonnet",
+            layout=config.LAYOUT,
+            feedline=config.FEEDLINE,
+            launcher=config.LAUNCHERS,
+            resonator=config.RESONATOR,
+        )
 
     # Save next to this script so the output path is consistent.
-    output_path = Path(__file__).with_name("resonator_tests.gds")
+    output_path = Path(__file__).with_name("resonator_sonnet.gds")
     lib.write_gds(output_path)
 
 if __name__ == "__main__":
-    compilation()
+    compilation(chip_type="Sonnet")
