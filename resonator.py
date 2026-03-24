@@ -14,7 +14,7 @@ def feedlines(feedline_dict = dict):
         (0, 0),
         (feed["feed_length"], 0),
     ],
-    feed["feed_width"] + feed["feed_gap"],
+    feed["feed_width"] + 2 * feed["feed_gap"],
     simple_path=True
     )
 
@@ -39,7 +39,7 @@ def resonators(resonator_dict = dict):
 
     n_meanders = int(res["total_length"] - res["coupling"]) // (2 * res["meander_length"] + 2 * np.pi * res["meander_radius"])
 
-    residue = res["total_length"] - res["coupling"] - (n_meanders * 2 * np.pi * res["meander_radius"]) - (((2 * n_meanders)) * res["meander_length"])
+    residue = res["total_length"] - res["coupling"] - ((2 * n_meanders) * np.pi * res["meander_radius"]) - (((2 * n_meanders)) * res["meander_length"])
 
     resonator_out = gds.FlexPath([
         (0, 0), 
@@ -48,19 +48,18 @@ def resonators(resonator_dict = dict):
         res["width"] + 2 * res["gap"],
         simple_path=True
         )
-    
-    resonator_out.arc(res["meander_radius"], - 0.5 * np.pi, 0.5 * np.pi)
 
-    resonator_out.segment([
-        (0, 0), 
-        (-res["meander_length"], 0)
-        ], 
-        res["width"] + 2 * res["gap"], 
-        relative=True
-        )
+    for i in range(0, int(n_meanders + 1)):
+        if i in range(int(n_meanders)):
+            resonator_out.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
-    for i in range(0, int(n_meanders)):
-        if i in range(int(n_meanders - 1)):
+            resonator_out.segment([
+                (0, 0), (- res["meander_length"], 0)
+            ],
+            res["width"] + 2 * res["gap"],
+            relative=True
+            )
+
             resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
 
             resonator_out.segment([
@@ -69,101 +68,37 @@ def resonators(resonator_dict = dict):
             res["width"] + 2 * res["gap"],
             relative=True
             )
-
-            resonator_out.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
-
-            resonator_out.segment([
-                (0, 0), (-res["meander_length"], 0)
-            ],
-            res["width"] + 2 * res["gap"],
-            relative=True
-            )
         else:
-            if residue <= res["meander_length"]:
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
+            if residue <= np.pi * res["meander_radius"]:
+                resonator_out.arc(res["meander_radius"], -0.5 * np.pi,  - 0.5 + ((float(f"{residue:.3g}") + res["gap"])/(np.pi * res["meander_radius"])) * np.pi)
 
-                resonator_out.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"] + 2 * res["gap"],
-                relative=True
-                )
-
+            elif residue > np.pi * res["meander_radius"] and residue <= np.pi * res["meander_radius"] + res["meander_length"]:
                 resonator_out.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
                 resonator_out.segment([
-                    (0, 0), (- float(f"{residue:.3g}") - res["gap"], 0)
+                    (0, 0), (- float(f"{residue:.3g}") + np.pi * res["meander_radius"] - res["gap"], 0)
                 ],
                 res["width"] + 2 * res["gap"],
                 relative=True
                 )
 
-            elif residue > res["meander_length"] and residue < np.pi * res["meander_radius"] + res["meander_length"]:
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_out.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"] + 2 * res["gap"],
-                relative=True
-                )
-
+            elif residue > res["meander_length"] + np.pi * res["meander_radius"] and residue < 2 * np.pi * res["meander_radius"] + res["meander_length"]:
                 resonator_out.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
                 resonator_out.segment([
-                    (0, 0), 
-                    (- res["meander_length"], 0)
+                    (0, 0), (- res["meander_length"], 0)
                 ],
                 res["width"] + 2 * res["gap"],
                 relative=True
                 )
 
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, - 0.5 - ((float(f"{residue:.3g}") - res["meander_length"] + res["gap"])/(np.pi * res["meander_radius"])) * np.pi)
-
-            elif residue > res["meander_length"] + np.pi * res["meander_radius"] and residue < np.pi * res["meander_radius"] + 2 * res["meander_length"]:
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_out.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"] + 2 * res["gap"],
-                relative=True
-                )
-
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
-
-                resonator_out.segment([
-                    (0, 0), 
-                    (- res["meander_length"], 0)
-                ],
-                res["width"] + 2 * res["gap"],
-                relative=True
-                )
-
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_out.segment([
-                    (0, 0), (float(f"{residue:.3g}") + res["gap"] - res["meander_length"] - np.pi * res["meander_radius"] + res["gap"], 0)
-                ],
-                res["width"] + 2 * res["gap"],
-                relative=True
-                )
+                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -0.5 + ((float(f"{residue:.3g}") - res["meander_length"] - np.pi * res["meander_radius"] + res["gap"])/(np.pi * res["meander_radius"])) * np.pi)
 
             else:
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_out.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"] + 2 * res["gap"],
-                relative=True
-                )
-
                 resonator_out.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
                 resonator_out.segment([
-                    (0, 0), 
-                    (- res["meander_length"], 0)
+                    (0, 0), (- res["meander_length"], 0)
                 ],
                 res["width"] + 2 * res["gap"],
                 relative=True
@@ -172,14 +107,12 @@ def resonators(resonator_dict = dict):
                 resonator_out.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
 
                 resonator_out.segment([
-                    (0, 0), (res["meander_length"], 0)
+                    (0, 0), 
+                    (float(f"{residue:.3g}") - res["meander_length"] - 2 * np.pi * res["meander_radius"] + res["gap"], 0)
                 ],
                 res["width"] + 2 * res["gap"],
                 relative=True
                 )
-
-                resonator_out.arc(res["meander_radius"], -0.5 * np.pi, - 0.5 + ((float(f"{residue:.3g}") - 2 * res["meander_length"] - np.pi * res["meander_radius"] + res["gap"])/(2 * np.pi * res["meander_radius"])) * np.pi)
-
 
     resonator_signal = gds.FlexPath([
         (0, 0), 
@@ -189,13 +122,17 @@ def resonators(resonator_dict = dict):
         simple_path=True
         )
 
-    resonator_signal.arc(res["meander_radius"], - 0.5 * np.pi, 0.5 * np.pi)
+    for i in range(0, int(n_meanders + 1)):
+        if i in range(int(n_meanders)):
+            resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
-    resonator_signal.segment([(-res["meander_length"], 0)], 
-        res["width"], relative=True)
+            resonator_signal.segment([
+                (0, 0), (- res["meander_length"], 0)
+            ],
+            res["width"],
+            relative=True
+            )
 
-    for i in range(0, int(n_meanders)):
-        if i in range(int(n_meanders - 1)):
             resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
 
             resonator_signal.segment([
@@ -205,101 +142,37 @@ def resonators(resonator_dict = dict):
             relative=True
             )
 
-            resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
-
-            resonator_signal.segment([
-                (0, 0), (-res["meander_length"], 0)
-            ],
-            res["width"],
-            relative=True
-            )
-
         else:
-            if residue <= res["meander_length"]:
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
+            if residue <= np.pi * res["meander_radius"]:
+                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi,  - 0.5 + ((float(f"{residue:.3g}"))/(np.pi * res["meander_radius"])) * np.pi)
 
-                resonator_signal.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"],
-                relative=True
-                )
-
+            elif residue > np.pi * res["meander_radius"] and residue <= np.pi * res["meander_radius"] + res["meander_length"]:
                 resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
                 resonator_signal.segment([
-                    (0, 0), (- float(f"{residue:.3g}"), 0)
+                    (0, 0), (- float(f"{residue:.3g}") + np.pi * res["meander_radius"], 0)
                 ],
                 res["width"],
                 relative=True
                 )
 
-            elif residue > res["meander_length"] and residue < np.pi * res["meander_radius"] + res["meander_length"]:
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_signal.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"],
-                relative=True
-                )
-
+            elif residue > res["meander_length"] + np.pi * res["meander_radius"] and residue < 2 * np.pi * res["meander_radius"] + res["meander_length"]:
                 resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
                 resonator_signal.segment([
-                    (0, 0), 
-                    (- res["meander_length"], 0)
+                    (0, 0), (- res["meander_length"], 0)
                 ],
                 res["width"],
                 relative=True
                 )
 
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, - 0.5 - ((float(f"{residue:.3g}") - res["meander_length"])/(np.pi * res["meander_radius"])) * np.pi)
-
-            elif residue > res["meander_length"] + np.pi * res["meander_radius"] and residue < np.pi * res["meander_radius"] + 2 * res["meander_length"]:
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_signal.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"],
-                relative=True
-                )
-
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
-
-                resonator_signal.segment([
-                    (0, 0), 
-                    (- res["meander_length"], 0)
-                ],
-                res["width"],
-                relative=True
-                )
-
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_signal.segment([
-                    (0, 0), (float(f"{residue:.3g}") + res["gap"] - res["meander_length"] - np.pi * res["meander_radius"], 0)
-                ],
-                res["width"],
-                relative=True
-                )
+                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -0.5 + ((float(f"{residue:.3g}") - res["meander_length"] - np.pi * res["meander_radius"])/(np.pi * res["meander_radius"])) * np.pi)
 
             else:
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
-
-                resonator_signal.segment([
-                    (0, 0), (res["meander_length"], 0)
-                ],
-                res["width"],
-                relative=True
-                )
-
                 resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, 0.5 * np.pi)
 
                 resonator_signal.segment([
-                    (0, 0), 
-                    (- res["meander_length"], 0)
+                    (0, 0), (- res["meander_length"], 0)
                 ],
                 res["width"],
                 relative=True
@@ -308,14 +181,12 @@ def resonators(resonator_dict = dict):
                 resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, -1.5 * np.pi)
 
                 resonator_signal.segment([
-                    (0, 0), (res["meander_length"], 0)
+                    (0, 0), 
+                    (float(f"{residue:.3g}") - res["meander_length"] - 2 * np.pi * res["meander_radius"], 0)
                 ],
                 res["width"],
                 relative=True
                 )
-
-                resonator_signal.arc(res["meander_radius"], -0.5 * np.pi, - 0.5 + ((float(f"{residue:.3g}") - 2 * res["meander_length"] - np.pi * res["meander_radius"])/(2 * np.pi * res["meander_radius"])) * np.pi)
-
 
     resonator = gds.boolean(resonator_out, resonator_signal, "not")
 
@@ -353,7 +224,7 @@ def launchers(launcher_dict = dict, feedline_dict = dict):
 
     return launcher
 
-def chip(library, **components):
+def chip(library, chip_type, **components):
     """
     returns -- top cell with ground patterning
     """
@@ -371,15 +242,21 @@ def chip(library, **components):
     LAUNCH.add(*launchers(components["launcher"], components["feedline"]))
     FEED.add(*feedlines(components["feedline"]))
 
-    # Position the components in a chip
-    ref_feed = gds.Reference(FEED, (0, 0))
-    ref_launch1 = gds.Reference(LAUNCH, (0, 0))
-    ref_launch2 = gds.Reference(LAUNCH, (components["feedline"]["feed_length"], 0), rotation=np.pi )
-    ref_res = gds.Reference(RES, (components["resonator"]["launcher_dist"], components["feedline"]["ground"] + 0.5 * components["resonator"]["width"] + 0.5 * components["feedline"]["feed_width"] + 0.5 * components["resonator"]["gap"] + 0.5 * components["feedline"]["feed_gap"]))
+    if chip_type=="fabrication":
+        # Position the components in a chip
+        ref_feed = gds.Reference(FEED, (0, 0))
+        ref_launch1 = gds.Reference(LAUNCH, (0, 0))
+        ref_launch2 = gds.Reference(LAUNCH, (components["feedline"]["feed_length"], 0), rotation=np.pi )
+        ref_res = gds.Reference(RES, (components["resonator"]["launcher_dist"], components["feedline"]["ground"] + 0.5 * components["resonator"]["width"] + 0.5 * components["feedline"]["feed_width"] + 0.5 * components["resonator"]["gap"] + 0.5 * components["feedline"]["feed_gap"]))
+        TOP.add(ref_feed, ref_launch1, ref_launch2, ref_res)
+
+    if chip_type=="Sonnet":
+        # Position the components in a sim layout
+        ref_feed = gds.Reference(FEED, (0, 0))
+        ref_res = gds.Reference(RES, (0.5 * components["feedline"]["feed_length"] - 0.5 * components["resonator"]["coupling"], components["feedline"]["ground"] + 0.5 * components["resonator"]["width"] + 0.5 * components["feedline"]["feed_width"] + components["resonator"]["gap"] + components["feedline"]["feed_gap"]))
+        TOP.add(ref_feed, ref_res)
 
     # Add them to the top cell
-
-    TOP.add(ref_feed, ref_launch1, ref_launch2, ref_res)
 
     return TOP
 
@@ -392,8 +269,17 @@ def compilation():
 
     lib = gds.Library()
 
+    # chip(
+    #     lib,
+    #     chip_type="fabrication",
+    #     feedline=config.FEEDLINE,
+    #     launcher=config.LAUNCHERS,
+    #     resonator=config.RESONATOR,
+    # )
+
     chip(
         lib,
+        chip_type="Sonnet",
         feedline=config.FEEDLINE,
         launcher=config.LAUNCHERS,
         resonator=config.RESONATOR,
